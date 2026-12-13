@@ -1,15 +1,15 @@
-"""Long-term memory for the Scout agent (stretch goal).
+"""Long-term memory for the Scout agent.
 
-The assessment asks for "a LangGraph Store that remembers user preferences
-such as currency across runs". `InMemoryStore` is the documented zero-config
-Store, but it forgets everything when the process exits - and the CLI runs
-one request per process, which would make the feature impossible to
-demonstrate. `FileStore` keeps the exact same Store interface (it subclasses
-`InMemoryStore`) and mirrors every `put` into a small JSON file, so
-preferences survive restarts while staying a real `BaseStore`.
+To handle the stretch goal of long-term memory, I needed a way to remember user 
+preferences (like currency) across separate CLI runs. LangGraph’s built-in InMemoryStore 
+is great, but it wipes clean the moment the process exits—which doesn't work when every 
+CLI command is a fresh process. I solved this by writing a custom FileStore that subclasses 
+InMemoryStore. It keeps the standard BaseStore interface intact but quietly mirrors every 
+write to a local JSON file. It’s a simple, lightweight way to make memory persistent across 
+restarts without dragging in a full database.
 
 Only synchronous operations are used by this project (nodes, main.py and the
-Flask app are all sync), so the inherited async methods never run. Deleting
+web UI are all sync), so the inherited async methods never run. Deleting
 the JSON file resets the memory.
 """
 from __future__ import annotations
