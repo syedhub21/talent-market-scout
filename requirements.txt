@@ -1,0 +1,9 @@
+langgraph>=0.2.60
+langchain>=0.3
+langchain-core>=0.3
+langchain-google-genai>=2.0
+pydantic>=2.7
+python-dotenv>=1.0
+requests>=2.32
+typing-extensions>=4.8
+flask>=3.0

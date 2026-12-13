@@ -1,0 +1,26 @@
+{
+  "user_id": "default",
+  "questions": [
+    "What is your engineering specialization, such as software, mechanical, or civil?",
+    "Which city or region in Texas are you located in?"
+  ],
+  "answers": {
+    "role": "Mechanical Engineer",
+    "location": "Austin"
+  },
+  "final_plan": {
+    "title_variants": [
+      "Mechanical Engineer",
+      "Senior Mechanical Engineer",
+      "R&D Mechanical Engineer",
+      "Design Mechanical Engineer",
+      "Product Design Engineer"
+    ],
+    "location": "Austin",
+    "country": "us",
+    "days": 90,
+    "target_postings": 125,
+    "rationale": "Targeting 125 postings for Mechanical Engineer roles in Austin over a 30-day period provides a balanced and manageable application volume to secure interviews in a competitive hardware and tech hub.",
+    "currency": "USD"
+  }
+}

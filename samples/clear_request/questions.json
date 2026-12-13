@@ -1,0 +1,19 @@
+{
+  "user_id": "default",
+  "questions": [],
+  "answers": {},
+  "final_plan": {
+    "title_variants": [
+      "Data Analyst",
+      "Business Data Analyst",
+      "Junior Data Analyst",
+      "Data Analytics Specialist"
+    ],
+    "location": "Bangalore",
+    "country": "in",
+    "days": 90,
+    "target_postings": 120,
+    "rationale": "Bangalore is a major tech hub with high demand for data professionals. Applying to 120 targeted postings over 30 days provides a balanced and sustainable application rate of 4 per day.",
+    "currency": "INR"
+  }
+}

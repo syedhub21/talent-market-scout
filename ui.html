@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Talent Market Scout</title>
+<style>
+  :root {
+    --ink: #1d2333; --muted: #667085; --line: #e4e7ef;
+    --brand: #4f46e5; --brand-soft: #eef0ff;
+    --ok: #0f9d58; --warn: #b45309; --bad: #b91c1c;
+    --bg: #f6f7fb; --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: clamp(12px, 3vw, 32px);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--ink); background: var(--bg); line-height: 1.5;
+  }
+  .wrap { max-width: 780px; margin: 0 auto; }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 14px; margin-bottom: 14px; }
+  h1 { font-size: clamp(1.25rem, 4vw, 1.7rem); margin: 0; }
+  .quota { color: var(--muted); font-size: .85rem; }
+  .steps { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+  .step { font-size: .78rem; padding: 3px 10px; border-radius: 999px; background: var(--card);
+          border: 1px solid var(--line); color: var(--muted); }
+  .step.on { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .step.done { background: var(--brand-soft); border-color: var(--brand-soft); color: var(--brand); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+          padding: clamp(14px, 3vw, 22px); margin-bottom: 16px; }
+  label { display: block; font-size: .82rem; color: var(--muted); margin: 10px 0 4px; }
+  label:first-child { margin-top: 0; }
+  input, textarea, select {
+    width: 100%; padding: 9px 11px; font: inherit; color: var(--ink);
+    border: 1px solid var(--line); border-radius: 9px; background: #fff;
+  }
+  textarea { min-height: 74px; resize: vertical; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  button {
+    font: inherit; cursor: pointer; border: 1px solid var(--brand);
+    background: var(--brand); color: #fff; border-radius: 9px;
+    padding: 9px 18px; margin-top: 14px;
+  }
+  button:hover { filter: brightness(1.06); }
+  button.ghost { background: transparent; color: var(--brand); }
+  button:disabled { opacity: .55; cursor: wait; }
+  .qs { margin: 8px 0 0; padding-left: 20px; }
+  .qs li { margin: 4px 0; }
+  .chip { display: inline-block; font-size: .75rem; font-weight: 600; padding: 2px 9px;
+          border-radius: 999px; margin-right: 8px; }
+  .chip.High { background: #dcfce7; color: var(--ok); }
+  .chip.Medium { background: #fef3c7; color: var(--warn); }
+  .chip.Low { background: #e5e7eb; color: #475569; }
+  .badge { display: inline-block; font-size: .85rem; font-weight: 700; padding: 4px 12px;
+           border-radius: 9px; margin-bottom: 6px; }
+  .badge.Favourable { background: #dcfce7; color: var(--ok); }
+  .badge.Competitive { background: #fef3c7; color: var(--warn); }
+  .badge.hard { background: #fee2e2; color: var(--bad); }
+  .plan-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
+  .muted { color: var(--muted); font-size: .85rem; }
+  pre { background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 10px;
+        overflow-x: auto; font-size: .8rem; }
+  .err { background: #fee2e2; color: var(--bad); border-radius: 9px; padding: 10px 12px; }
+  details { margin-top: 12px; }
+  .foot { color: var(--muted); font-size: .8rem; text-align: center; margin: 18px 0 6px; }
+  @media (max-width: 640px) {
+    .row, .plan-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Talent Market Scout</h1>
+    <span class="quota" id="quota"></span>
+  </header>
+
+  <div class="steps">
+    <span class="step on" id="st-req">1 · Request</span>
+    <span class="step" id="st-clar">2 · Clarify</span>
+    <span class="step" id="st-plan">3 · Plan</span>
+    <span class="step" id="st-brief">4 · Brief</span>
+  </div>
+
+  <!-- 1 · hiring request -->
+  <div class="card" id="form-card">
+    <label for="role">Role</label>
+    <input id="role" placeholder="e.g. Data Analyst">
+    <div class="row">
+      <div>
+        <label for="loc">Location</label>
+        <input id="loc" placeholder="e.g. Bangalore">
+      </div>
+      <div>
+        <label for="cc">Currency (optional)</label>
+        <input id="cc" placeholder="e.g. USD">
+      </div>
+    </div>
+    <label for="det">Details (optional)</label>
+    <input id="det" placeholder="seniority, remote/on-site, …">
+    <label for="uid">Your user id <span class="muted">(the agent remembers your preferences across runs)</span></label>
+    <input id="uid" value="web-user">
+    <button id="go">Run the agent</button>
+  </div>
+
+  <!-- 2 · clarifying pause -->
+  <div class="card" id="clar-card" hidden>
+    <strong>The request is ambiguous — a few questions:</strong>
+    <ul class="qs" id="qs"></ul>
+    <label for="ans">Answers as JSON, e.g. {"role": "Software Engineer", "location": "Austin"}</label>
+    <textarea id="ans" placeholder='{"role": "…"}'></textarea>
+    <div>
+      <button id="ans-go">Resume with answers</button>
+      <button id="ans-skip" class="ghost">Skip</button>
+    </div>
+  </div>
+
+  <!-- 3 · plan pause -->
+  <div class="card" id="plan-card" hidden>
+    <strong>Proposed search plan — approve or edit before fetching:</strong>
+    <div class="plan-grid">
+      <div>
+        <label for="p-titles">Title variants (comma-separated)</label>
+        <input id="p-titles">
+      </div>
+      <div>
+        <label for="p-loc">Location</label>
+        <input id="p-loc">
+      </div>
+      <div>
+        <label for="p-cc">Country (Adzuna market)</label>
+        <input id="p-cc">
+      </div>
+      <div>
+        <label for="p-days">Days back</label>
+        <input id="p-days" type="number" min="1">
+      </div>
+      <div>
+        <label for="p-target">Target postings</label>
+        <input id="p-target" type="number" min="1">
+      </div>
+    </div>
+    <p class="muted" id="p-rationale"></p>
+    <div>
+      <button id="plan-ok">Approve &amp; fetch</button>
+      <button id="plan-edit" class="ghost">Apply my edits</button>
+    </div>
+  </div>
+
+  <!-- 4 · brief -->
+  <div class="card" id="brief-card" hidden>
+    <span class="badge" id="outlook"></span>
+    <p id="summary"></p>
+    <h3 style="margin:14px 0 6px">Insights</h3>
+    <ul id="insights" style="margin:0;padding-left:18px"></ul>
+    <h3 style="margin:14px 0 6px">Recommendations</h3>
+    <p style="margin:4px 0" id="rec"></p>
+    <h3 style="margin:14px 0 6px">Run notes</h3>
+    <p class="muted" id="notes"></p>
+    <details><summary>Raw JSON brief</summary><pre id="raw"></pre></details>
+    <button id="again" class="ghost">New search</button>
+  </div>
+
+  <div class="card err" id="err-card" hidden></div>
+  <p class="foot">LangGraph agent · Adzuna data · numbers are computed from real postings, the LLM only writes the narrative.</p>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const state = { thread: null, userId: "web-user" };
+
+function steps(stage) {
+  const order = ["st-req", "st-clar", "st-plan", "st-brief"];
+  order.forEach((id, i) => {
+    $(id).className = "step" + (i < stage ? " done" : (i === stage ? " on" : ""));
+  });
+}
+
+function show(card) {
+  ["form-card", "clar-card", "plan-card", "brief-card", "err-card"].forEach(c => $(c).hidden = c !== card);
+}
+
+function fail(msg) {
+  $("err-card").textContent = msg;
+  show("err-card");
+}
+
+async function post(url, body) {
+  const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" },
+                               body: JSON.stringify(body || {}) });
+  return await r.json();
+}
+
+async function handle(resp) {
+  if (resp.status === "error") { fail(resp.error || "Something went wrong."); return; }
+  if (resp.status === "paused") {
+    state.thread = resp.thread_id;
+    if (resp.kind === "clarify") {
+      $("qs").innerHTML = (resp.value.questions || []).map(q => `<li>${q}</li>`).join("");
+      $("ans").value = "";
+      steps(1); show("clar-card");
+    } else {
+      const p = resp.value.plan || {};
+      $("p-titles").value = (p.title_variants || []).join(", ");
+      $("p-loc").value = p.location || "";
+      $("p-cc").value = p.country || "";
+      $("p-days").value = p.days || 30;
+      $("p-target").value = p.target_postings || 100;
+      $("p-rationale").textContent = p.rationale || "";
+      steps(2); show("plan-card");
+    }
+    return;
+  }
+  renderBrief(resp.brief || {});
+}
+
+function renderBrief(b) {
+  const out = b.hiring_outlook || "";
+  const badge = $("outlook");
+  badge.textContent = out;
+  badge.className = "badge " + (out === "Favourable" ? "Favourable"
+                    : out === "Competitive" ? "Competitive" : "hard");
+  $("summary").textContent = b.summary || "";
+  $("insights").innerHTML = (b.insights || []).map(i =>
+    `<li><span class="chip ${i.confidence}">${i.confidence}</span>${i.finding} <em>(n=${i.postings_behind})</em></li>`).join("");
+  const rec = b.recommendations || {};
+  $("rec").innerHTML = `Suggested title: <strong>${rec.suggested_title || ""}</strong><br>` +
+    `Salary band: <strong>${rec.salary_band || ""}</strong><br>` +
+    `Lead the JD with: ${"top_skills" in rec ? (rec.top_skills || []).join(", ") : ""}`;
+  $("notes").textContent = b.run_notes || "";
+  $("raw").textContent = JSON.stringify(b, null, 2);
+  steps(3); show("brief-card");
+}
+
+$("go").onclick = async () => {
+  $("go").disabled = true;
+  state.userId = $("uid").value.trim() || "web-user";
+  try {
+    handle(await post("/api/start", { role: $("role").value, location: $("loc").value,
+                                      details: $("det").value, currency: $("cc").value.trim(),
+                                      user_id: state.userId }));
+  } catch (e) { fail("Could not reach the agent: " + e); }
+  $("go").disabled = false;
+};
+
+$("ans-go").onclick = () => {
+  let payload = { skipped: true };
+  if ($("ans").value.trim()) {
+    try { payload = JSON.parse($("ans").value); }
+    catch (e) { fail("Answers must be valid JSON, e.g. {\"role\": \"…\"}"); return; }
+  }
+  post("/api/resume", { thread_id: state.thread, resume: payload, user_id: state.userId }).then(handle);
+};
+
+$("ans-skip").onclick = () =>
+  post("/api/resume", { thread_id: state.thread, resume: { skipped: true }, user_id: state.userId }).then(handle);
+
+$("plan-ok").onclick = () =>
+  post("/api/resume", { thread_id: state.thread, resume: { approved: true }, user_id: state.userId }).then(handle);
+
+$("plan-edit").onclick = () => {
+  const titles = $("p-titles").value.split(",").map(s => s.trim()).filter(Boolean);
+  const edit = { title_variants: titles, location: $("p-loc").value.trim(),
+                 country: $("p-cc").value.trim(), days: $("p-days").value,
+                 target_postings: $("p-target").value };
+  post("/api/resume", { thread_id: state.thread, resume: { approved: true, edit }, user_id: state.userId }).then(handle);
+};
+
+$("again").onclick = () => { state.thread = null; steps(0); show("form-card"); };
+
+fetch("/api/quota").then(r => r.json()).then(q =>
+  $("quota").textContent = `Adzuna calls left today: ${q.left}/${q.max}`).catch(() => {});
+</script>
+</body>
+</html>
