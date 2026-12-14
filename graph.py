@@ -19,8 +19,8 @@ llm_tools = llm.bind_tools([adzuna_search])
 llm_fb = get_fallback_llm()          # None unless GEMINI_FALLBACK_MODEL is set
 
 # ------------------------------------------------- LLM structured-output ladder
-# Good-to-have: "Retries or a fallback model when the LLM returns malformed
-# output". Every with_structured_output call goes through this ladder:
+# "Retries or a fallback model when the LLM returns malformed output"
+#  Every with_structured_output call goes through this ladder:
 #   1. primary model, up to LLM_STRUCTURED_ATTEMPTS tries (malformed output raises)
 #   2. fallback model, if GEMINI_FALLBACK_MODEL is configured
 #   3. deterministic fallback, so a run NEVER dies because of a malformed LLM answer
