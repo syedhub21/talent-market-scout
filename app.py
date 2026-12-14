@@ -1,5 +1,6 @@
 import streamlit as st
 import json
+import uuid
 import os
 from graph import build_graph
 from memory import FileStore
@@ -70,7 +71,8 @@ with st.sidebar:
     st.session_state.input_user_id = st.text_input("User ID (for memory)", value="demo-user")
     
     if st.button("Start New Search", type="primary", use_container_width=True):
-        st.session_state.step = "request" # Reset
+        st.session_state.thread_id = uuid.uuid4().hex   # isolate each search
+        st.session_state.step = "request"
         run_graph_step()
         st.rerun()
 
